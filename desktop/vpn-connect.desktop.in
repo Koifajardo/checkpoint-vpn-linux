@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=VPN Corporativa
+Comment=Abre el portal SSL y comprueba la VPN
+Exec=@INSTALL_DIR@/vpn-connect.sh
+Path=@INSTALL_DIR@
+Icon=network-vpn
+Terminal=false
+Categories=Network;VPN;
+StartupNotify=true

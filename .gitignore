@@ -1,0 +1,9 @@
+config.env
+packages/
+*.p12
+*.pfx
+*.cer
+*.crt
+*.pem
+*.key
+*.log

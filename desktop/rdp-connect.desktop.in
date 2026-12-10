@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=RDP Corporativo
+Comment=Escritorio remoto por la VPN
+Exec=@INSTALL_DIR@/rdp-connect.sh
+Path=@INSTALL_DIR@
+Icon=computer
+Terminal=true
+Categories=Network;RemoteAccess;
+StartupNotify=true
