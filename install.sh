@@ -29,8 +29,40 @@ sudo apt install -y libnss3-tools xterm libnotify-bin libpam0g:i386 "$RDP_PKG"
 
 EPS_INSTALLER=$(compgen -G "$REPO_DIR/packages/EPS_Ubuntu_*.sh" | head -1 || true)
 if [ -n "$EPS_INSTALLER" ]; then
-  echo "Ejecutando instalador EPS local..."
-  sudo bash "$EPS_INSTALLER"
+  CURRENT_MAJOR=$(. /etc/os-release; echo "${VERSION_ID%%.*}")
+  INSTALLER_MAJOR=$(basename "$EPS_INSTALLER" | sed -n 's/.*Ubuntu_\([0-9][0-9]*\).*/\1/p')
+  if [ -z "$INSTALLER_MAJOR" ]; then
+    INSTALLER_MAJOR="$CURRENT_MAJOR"
+  fi
+  if [ "$CURRENT_MAJOR" -gt "$INSTALLER_MAJOR" ]; then
+    echo "Instalador para Ubuntu $INSTALLER_MAJOR; equipo con Ubuntu $CURRENT_MAJOR."
+    ANSWER="n"
+    if [ -t 0 ]; then
+      read -r -p "¿Modificar una copia del instalador e intentar instalarlo en Ubuntu $CURRENT_MAJOR? [s/N] " ANSWER || ANSWER="n"
+    fi
+    case "$ANSWER" in
+      s|S|si|Si|SI|sí|Sí)
+        PATCHED="$REPO_DIR/packages/eps-patched.sh"
+        echo "Creando copia parcheada..."
+        cp --reflink=auto "$EPS_INSTALLER" "$PATCHED" 2>/dev/null || cp "$EPS_INSTALLER" "$PATCHED"
+        sed -i "1,5000 s/-le $INSTALLER_MAJOR/-le $CURRENT_MAJOR/g" "$PATCHED"
+        sed -i "1,5000 s/-eq $INSTALLER_MAJOR/-ge $INSTALLER_MAJOR/g" "$PATCHED"
+        if grep -Fq "\$g_distro_version -le $CURRENT_MAJOR" "$PATCHED" && grep -Fq "\$g_distro_version -ge $INSTALLER_MAJOR" "$PATCHED"; then
+          echo "Copia parcheada: $PATCHED"
+          echo "Aviso: es un parche no oficial; si falla, usa Ubuntu $INSTALLER_MAJOR o pide un instalador actualizado."
+          sudo bash "$PATCHED" || echo "El instalador parcheado termino con error."
+        else
+          echo "No se pudo parchear el instalador; no se ejecuta."
+        fi
+        ;;
+      *)
+        echo "No se modifica el instalador. Instálalo manualmente o usa Ubuntu $INSTALLER_MAJOR."
+        ;;
+    esac
+  else
+    echo "Ejecutando instalador EPS local..."
+    sudo bash "$EPS_INSTALLER" || echo "El instalador termino con error."
+  fi
 else
   echo "No hay instalador EPS en packages/."
   echo "Instala el cliente Check Point con el manual oficial."

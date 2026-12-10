@@ -115,13 +115,17 @@ El agente `cpsba-sbox`, el binario `snx` y el componente Java `cshell` son los q
 
 ### Nota sobre Ubuntu 24.04
 
-Algunos instaladores oficiales están preparados solo para Ubuntu 22.04 y abortan en 24.04 por la comprobación de versión. Opciones:
+Algunos instaladores oficiales están preparados solo para Ubuntu 22.04 y abortan en 24.04 por la comprobación de versión.
 
-1. Usar Ubuntu 22.04.
-2. Pedir al SAS un instalador actualizado.
-3. Ajustar la comprobación de versión del instalador (no oficial y bajo tu responsabilidad).
+El `install.sh` detecta esta situación y, si el instalador está en `packages/`, te pide confirmación para:
 
-Si necesitas revisar la comprobación:
+1. Crear una copia parcheada en `packages/eps-patched.sh` (no modifica el original).
+2. Ajustar en la copia las comprobaciones de versión para aceptar Ubuntu 24.04.
+3. Ejecutar la copia con `sudo`.
+
+Es un parche no oficial y puede fallar. Si no quieres parchear, usa Ubuntu 22.04 o pide al SAS un instalador actualizado. La copia parcheada queda dentro de `packages/`, que está ignorado por Git; no la subas. La copia y el parcheo necesitan espacio temporal adicional similar al tamaño del instalador.
+
+Si quieres revisar la comprobación manualmente:
 
 ```bash
 grep -n 'is_ubuntu_22\|-le 22' EPS_Ubuntu_*.sh
