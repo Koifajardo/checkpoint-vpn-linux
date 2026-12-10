@@ -6,17 +6,17 @@ Probado en Ubuntu 24.04 con GNOME sobre **X11**. El instalador detecta X11 o Way
 
 > Este repositorio no contiene datos personales, credenciales, certificados ni el instalador corporativo. Rellena `config.env` en tu equipo y no lo subas a Git.
 
-## Aviso importante: Error 202 y certificado adicional
+## Aviso importante: Error 202 y permisos de acceso en Linux
 
-Si la VPN funciona en Windows con el mismo certificado pero en Linux el cliente SNX devuelve:
+Si la VPN funciona en Windows con el mismo certificado de la FNMT pero en Linux el cliente SNX devuelve:
 
 ```text
 ID: 202 MSG:Failed to allocate IP. Please try again later.
 ```
 
-**No es un problema del certificado y no hace falta pedir uno adicional.** Windows Endpoint Connect usa autenticación de máquina y otro perfil de cliente; el perfil SSL/SNX de Linux necesita que el administrador de la VPN habilite el acceso (Office Mode / pool de IP) para la identidad del certificado.
+**El certificado de la FNMT no es el problema.** Windows Endpoint Connect usa autenticación de máquina y otro perfil de cliente; el perfil SSL/SNX de Linux necesita que el administrador de la VPN habilite el acceso (Office Mode / pool de IP) para la identidad del certificado de la FNMT.
 
-En el caso real, el mismo certificado funcionaba en Windows, pero el SAS tuvo que corregir los permisos del perfil SSL/Linux. Tras ese cambio, Linux conectó con el certificado que ya se tenía.
+En el caso real, el mismo certificado de la FNMT funcionaba en Windows, pero el SAS tuvo que corregir los permisos del perfil SSL/Linux. Tras ese cambio, Linux conectó con el certificado de la FNMT que ya se tenía.
 
 ### Si el equipo es Linux
 
@@ -24,7 +24,7 @@ Además de solicitar la VPN, en un equipo Linux debes solicitar el **acceso a la
 
 <https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/mics/element/r/26B8796EB40801FFA7BE001DD8C33212>
 
-Sin esa solicitud/autorización, el perfil SSL/SNX puede no tener Office Mode/pool de IP y aparecer el Error 202 aunque el certificado sea correcto.
+Sin esa solicitud/autorización, el perfil SSL/SNX puede no tener Office Mode/pool de IP y aparecer el Error 202 aunque el certificado de la FNMT esté bien instalado.
 
 ## Qué incluye
 
@@ -39,9 +39,9 @@ Sin esa solicitud/autorización, el perfil SSL/SNX puede no tener Office Mode/po
 - Ubuntu 22.04 o 24.04 (probado en 24.04).
 - Permisos de `sudo`.
 - Cliente VPN oficial de Check Point (EPS/SNX/CShell) proporcionado por la organización.
-- Certificado personal con clave privada (`.p12`/`.pfx`) válido para la VPN.
+- Certificado digital de la FNMT instalado, con clave privada (`.p12`/`.pfx`), válido para la VPN.
 - Acceso al portal SSL de la organización.
-- Google Chrome instalado (recomendado para el certificado).
+- Google Chrome instalado (recomendado para usar el certificado de la FNMT).
 
 ## 1. Comprobar X11 o Wayland
 
@@ -129,14 +129,14 @@ grep -n 'is_ubuntu_22\|-le 22' EPS_Ubuntu_*.sh
 
 No subas a Git el instalador original ni una copia parcheada: contiene configuración de la organización.
 
-## 4. Importar el certificado
+## 4. Importar el certificado de la FNMT
 
-El certificado debe incluir la clave privada. Chrome y Chromium usan el almacén NSS `~/.pki/nssdb`.
+El certificado de la FNMT debe incluir la clave privada. Chrome y Chromium usan el almacén NSS `~/.pki/nssdb`.
 
 Importación por línea de comandos:
 
 ```bash
-pk12util -d sql:$HOME/.pki/nssdb -i /ruta/al/certificado.p12
+pk12util -d sql:$HOME/.pki/nssdb -i /ruta/al/certificado_fnmt.p12
 ```
 
 También puedes usar Chrome:
@@ -154,7 +154,7 @@ Comprueba que aparece:
 certutil -L -d sql:$HOME/.pki/nssdb
 ```
 
-Si usas Chromium instalado como snap y no ve el certificado, usa Google Chrome o importa el certificado en el almacén que use ese navegador.
+Si usas Chromium instalado como snap y no ve el certificado de la FNMT, usa Google Chrome o importa el certificado de la FNMT en el almacén que use ese navegador.
 
 ## 5. Conectar la VPN
 
@@ -173,7 +173,7 @@ El lanzador:
 
 En Chrome:
 
-1. Selecciona el certificado.
+1. Selecciona el certificado de la FNMT.
 2. Escribe la contraseña.
 3. Pulsa **Connect**.
 
@@ -212,7 +212,7 @@ Si no quieres escalado y prefieres la resolución nativa del monitor, quita `/si
 
 ### Error 202: Failed to allocate IP
 
-Como se explica arriba, no se necesita un certificado adicional: el administrador debe habilitar Office Mode / pool de IP para la identidad del certificado. En Linux, además de la solicitud general de VPN, hay que solicitar el acceso VPN para Linux en Ayuda Digital (ver el aviso del principio).
+Como se explica arriba, el certificado de la FNMT es válido; el administrador debe habilitar Office Mode / pool de IP para la identidad del certificado. En Linux, además de la solicitud general de VPN, hay que solicitar el acceso VPN para Linux en Ayuda Digital (ver el aviso del principio).
 
 Para aportar evidencia al administrador:
 
@@ -220,7 +220,7 @@ Para aportar evidencia al administrador:
 grep -aE 'User Name|Error [0-9]+|allocate|DISCONNECTED' /var/log/cshell/cshell.elg | tail -20
 ```
 
-Si en Windows conecta con Endpoint Connect y el mismo certificado, indica que el problema está en el perfil SSL/SNX de Linux, no en el certificado.
+Si en Windows conecta con Endpoint Connect y el mismo certificado de la FNMT, indica que el problema está en el perfil SSL/SNX de Linux, no en el certificado de la FNMT.
 
 ### CShell no arranca o no hay `tunsnx`
 
@@ -237,7 +237,7 @@ Revisa:
 /tmp/cshell_launcher.log
 ```
 
-### El certificado no aparece en Chrome
+### El certificado de la FNMT no aparece en Chrome
 
 - Comprueba que está en `~/.pki/nssdb`.
 - Usa Google Chrome, no un Chromium snap con otro almacén.
