@@ -80,10 +80,10 @@ nano ~/VPN_SAS/config.env
 Ejemplo de valores (sustituye todo lo que está entre `<>`):
 
 ```bash
-PORTAL_URL="https://<host-vpn>/sslvpn/Login/Login?realm=<realm>"
+PORTAL_URL="https://nisepvpn.juntadeandalucia.es/sslvpn/Login/Login?realm=<realm>"
 VPN_INTERFACE="tunsnx"
 RDP_HOST="<ip-rdp>"
-RDP_DOMAIN="<dominio>"
+RDP_DOMAIN="DMSAS"
 RDP_USER="<usuario>"
 RDP_SIZE="1920x1080"
 ```
