@@ -16,7 +16,15 @@ ID: 202 MSG:Failed to allocate IP. Please try again later.
 
 **No es un problema del certificado y no hace falta pedir uno adicional.** Windows Endpoint Connect usa autenticación de máquina y otro perfil de cliente; el perfil SSL/SNX de Linux necesita que el administrador de la VPN habilite el acceso (Office Mode / pool de IP) para la identidad del certificado.
 
-En el caso real, el mismo certificado funcionaba en Windows, pero el SAS tuvo que corregir los permisos del perfil SSL/Linux. Tras ese cambio, Linux conectó con el certificado que ya se tenía. Si te piden un certificado nuevo, confirma antes con el administrador que el problema no son los permisos del perfil de Linux.
+En el caso real, el mismo certificado funcionaba en Windows, pero el SAS tuvo que corregir los permisos del perfil SSL/Linux. Tras ese cambio, Linux conectó con el certificado que ya se tenía.
+
+### Si el equipo es Linux
+
+Además de solicitar la VPN, en un equipo Linux debes solicitar el **acceso a la VPN para Linux** mediante Ayuda Digital:
+
+<https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/mics/element/r/26B8796EB40801FFA7BE001DD8C33212>
+
+Sin esa solicitud/autorización, el perfil SSL/SNX puede no tener Office Mode/pool de IP y aparecer el Error 202 aunque el certificado sea correcto.
 
 ## Qué incluye
 
@@ -204,7 +212,7 @@ Si no quieres escalado y prefieres la resolución nativa del monitor, quita `/si
 
 ### Error 202: Failed to allocate IP
 
-Como se explica arriba, suele ser un problema de permisos del perfil SSL/Linux. El administrador debe habilitar Office Mode / pool de IP para la identidad del certificado. No pidas un certificado adicional sin confirmarlo.
+Como se explica arriba, no se necesita un certificado adicional: el administrador debe habilitar Office Mode / pool de IP para la identidad del certificado. En Linux, además de la solicitud general de VPN, hay que solicitar el acceso VPN para Linux en Ayuda Digital (ver el aviso del principio).
 
 Para aportar evidencia al administrador:
 
